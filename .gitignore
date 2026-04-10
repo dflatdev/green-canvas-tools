@@ -1,0 +1,6 @@
+# Optional OS junk
+Thumbs.db
+.DS_Store
+
+# Local private files
+private\

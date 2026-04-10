@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GreenCanvasTools</title>
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div>
+      <h1>GreenCanvasTools</h1>
+      <p>Canvassing and leafletting tools for mobile and desktop.</p>
+    </div>
+    <div class="header-actions">
+      <span id="auth-status" class="status-text">Locked</span>
+      <button id="sign-out" type="button" class="action-btn">Sign out</button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <aside class="tool-nav-wrap card">
+      <h2>Tools</h2>
+      <nav id="tool-nav" class="tool-nav" aria-label="Tool navigation"></nav>
+    </aside>
+
+    <section class="workspace">
+      <article id="unlock-card" class="card hidden">
+        <h2 id="unlock-title">Unlock required</h2>
+        <p id="unlock-help" class="muted">Enter a passphrase to continue.</p>
+        <form id="unlock-form" class="unlock-form">
+          <label>
+            Passphrase
+            <input id="unlock-passphrase" type="password" required autocomplete="current-password" />
+          </label>
+          <button type="submit">Unlock</button>
+        </form>
+        <p id="unlock-error" class="error-text" role="alert" aria-live="polite"></p>
+      </article>
+
+      <article id="tool-home" class="card tool-panel" data-tool-panel="home">
+        <h2>Welcome</h2>
+        <p class="muted">Choose a tool from the left menu. Locked tools require passphrase access.</p>
+        <div class="status-block">
+          <h3>Dataset session status</h3>
+          <p id="dataset-summary" class="muted">No decrypted dataset loaded in this session.</p>
+        </div>
+      </article>
+
+      <article id="tool-canvassing" class="card tool-panel hidden" data-tool-panel="canvassing">
+        <h2>Canvass Tracker</h2>
+        <p id="canvass-data-warning" class="muted">Load a dataset in Zone Planner to enable zone and address selection.</p>
+        <form id="canvass-form" class="form-grid">
+          <label>
+            Ward
+            <select id="canvass-ward" required></select>
+          </label>
+          <label>
+            Zone
+            <select id="canvass-zone" required></select>
+          </label>
+          <label class="full-width">
+            Address
+            <select id="canvass-address" required></select>
+          </label>
+          <label>
+            Support Level
+            <select id="canvass-support" required>
+              <option value="">Choose...</option>
+              <option>Strong Green</option>
+              <option>Leaning Green</option>
+              <option>Undecided</option>
+              <option>Leaning Other</option>
+              <option>Strong Other</option>
+            </select>
+          </label>
+          <label>
+            Follow-up needed
+            <select id="canvass-followup" required>
+              <option value="No">No</option>
+              <option value="Yes">Yes</option>
+            </select>
+          </label>
+          <label class="full-width">
+            Notes
+            <textarea id="canvass-notes" rows="2" placeholder="Resident concerns, promises, next actions..."></textarea>
+          </label>
+          <button type="submit">Add Canvass Record</button>
+        </form>
+
+        <div class="toolbar">
+          <input id="canvass-filter" placeholder="Filter by street/support/follow-up..." />
+          <button id="export-canvass" type="button">Export Canvass CSV</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Ward</th>
+                <th>Zone</th>
+                <th>Address</th>
+                <th>Postcode</th>
+                <th>Voters</th>
+                <th>Support</th>
+                <th>Follow-up</th>
+                <th>Notes</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="canvass-body"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article id="tool-leaflet" class="card tool-panel hidden" data-tool-panel="leaflet">
+        <h2>Leaflet Planner</h2>
+        <p id="leaflet-data-warning" class="muted">Load a dataset in Zone Planner to enable zone selection.</p>
+        <form id="leaflet-form" class="form-grid">
+          <label>
+            Ward
+            <select id="leaflet-ward" required></select>
+          </label>
+          <label>
+            Zone / Patch
+            <select id="leaflet-zone" required></select>
+          </label>
+          <label>
+            Volunteer
+            <input id="leaflet-volunteer" required placeholder="Volunteer name" />
+          </label>
+          <label>
+            Leaflet type
+            <input id="leaflet-type" required placeholder="e.g. Local campaign update" />
+          </label>
+          <label>
+            Planned date
+            <input id="leaflet-date" type="date" required />
+          </label>
+          <label>
+            Assigned
+            <select id="leaflet-assigned" required>
+              <option value="No">No</option>
+              <option value="Yes">Yes</option>
+            </select>
+          </label>
+          <button type="submit">Add Leaflet Round</button>
+        </form>
+
+        <div class="toolbar">
+          <button id="export-leaflet" type="button">Export Leaflet CSV</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+            <tr>
+              <th>Planned</th>
+              <th>Ward</th>
+              <th>Zone</th>
+              <th>Volunteer</th>
+              <th>Leaflet</th>
+              <th>Assigned</th>
+              <th>Complete</th>
+              <th>Action</th>
+            </tr>
+            </thead>
+            <tbody id="leaflet-body"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article id="tool-zone-admin" class="card tool-panel hidden" data-tool-panel="zone-admin">
+        <h2>Zone Planner</h2>
+        <p class="muted">Draft changes are local until you explicitly Apply.</p>
+
+        <section class="admin-section">
+          <h3>Dataset controls</h3>
+          <div class="button-row">
+            <button id="dataset-new" type="button">Start new dataset</button>
+            <button id="dataset-apply" type="button">Apply draft</button>
+            <button id="dataset-discard" type="button" class="action-btn">Discard draft</button>
+          </div>
+          <p id="dataset-draft-status" class="muted mono-output" aria-live="polite">No draft loaded.</p>
+          <div class="stack-form">
+            <label>
+              Encrypted dataset file
+              <input id="dataset-encrypted-file" type="file" accept=".json,application/json" />
+            </label>
+            <button id="dataset-load-backup" type="button">Load encrypted dataset backup</button>
+          </div>
+          <p id="dataset-decrypt-output" class="muted mono-output" aria-live="polite"></p>
+        </section>
+
+        <section class="admin-section">
+          <h3>Ward selection</h3>
+          <label>
+            Active ward
+            <select id="admin-ward-selector"></select>
+          </label>
+          <form id="ward-form" class="stack-form">
+            <label>
+              Ward name
+              <input id="ward-name" required placeholder="e.g. North Ward" />
+            </label>
+            <div class="button-row">
+              <button type="submit">Save ward</button>
+              <button id="ward-cancel" type="button" class="action-btn">Cancel edit</button>
+            </div>
+          </form>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="ward-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <div class="zone-layout">
+          <div class="zone-main">
+            <section class="admin-section">
+              <h3>Upload Register CSV (active ward)</h3>
+              <form id="register-upload-form" class="stack-form">
+                <label>
+                  Register CSV file
+                  <input id="register-csv-file" type="file" accept=".csv,text/csv" required />
+                </label>
+                <button type="submit">Replace ward register</button>
+              </form>
+              <p id="register-upload-output" class="muted mono-output" aria-live="polite"></p>
+            </section>
+
+            <section class="admin-section">
+              <h3>Zones</h3>
+              <form id="zone-form" class="stack-form">
+                <label>
+                  Zone name
+                  <input id="zone-name" required placeholder="e.g. Zone A" />
+                </label>
+                <label>
+                  Postcodes (one per line or comma separated)
+                  <textarea id="zone-postcodes" rows="4" placeholder="AB1 2CD"></textarea>
+                </label>
+                <label>
+                  Zone geometry GeoJSON (optional)
+                  <textarea id="zone-geometry" rows="6" placeholder='{"type":"FeatureCollection","features":[...]}'></textarea>
+                </label>
+                <details>
+                  <summary>Select from register postcodes</summary>
+                  <label>
+                    Register postcodes (alphabetical, multi-select)
+                    <select id="register-postcode-picker" multiple size="10"></select>
+                  </label>
+                  <div class="button-row">
+                    <button id="postcode-picker-cancel" type="button" class="action-btn">Cancel</button>
+                    <button id="postcode-picker-replace" type="button">Replace</button>
+                    <button id="postcode-picker-append" type="button">Append</button>
+                  </div>
+                </details>
+                <div class="button-row">
+                  <button type="submit">Save zone</button>
+                  <button id="zone-cancel" type="button" class="action-btn">Cancel edit</button>
+                </div>
+              </form>
+              <p id="zone-save-output" class="muted mono-output" aria-live="polite"></p>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Zone</th>
+                      <th>Postcodes</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="zone-body"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="admin-section">
+              <h3>Addresses (derived from register for selected zone)</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Address</th>
+                      <th>Postcode</th>
+                      <th>Occupants</th>
+                    </tr>
+                  </thead>
+                  <tbody id="address-body"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+
+          <aside class="zone-map-panel">
+            <div class="button-row">
+              <button id="zone-map-toggle" type="button" class="action-btn">Collapse map</button>
+            </div>
+            <div id="zone-map-content">
+              <div class="button-row">
+                <button id="zone-map-locate" type="button" class="action-btn">Locate me</button>
+              </div>
+              <div id="zone-map-canvas" class="zone-map-canvas" aria-label="Zone map"></div>
+              <p id="zone-map-warning" class="muted mono-output">Geometry unavailable for selected zone. Editing remains enabled.</p>
+            </div>
+          </aside>
+        </div>
+
+        <section class="admin-section">
+          <h3>Export encrypted dataset</h3>
+          <form id="dataset-encrypt-form" class="stack-form">
+            <button type="submit">Encrypt and download</button>
+          </form>
+          <p id="dataset-encrypt-output" class="muted mono-output" aria-live="polite"></p>
+        </section>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <small>Data is stored only in this browser (localStorage).</small>
+  </footer>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+  <script src="app.js"></script>
+</body>
+</html>
